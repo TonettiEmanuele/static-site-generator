@@ -28,7 +28,7 @@ class ParentNode(HTMLNode):
     def __repr__(self):
         output = "HTMLNode(\n"
         output += f"\ttag={self.tag}\n"
-        output += f"\tvalue={self.value}\n"
+        output += f"\tchildren={self.children}\n"
         output += f"\tprops={self.props}\n"
         output += ")"
         return output
