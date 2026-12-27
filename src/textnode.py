@@ -1,4 +1,5 @@
 from enum import Enum
+from htmlnode import HTMLNode
 from leafnode import LeafNode
 from markdown import extract_markdown_images, extract_markdown_links
 
@@ -32,7 +33,7 @@ class TextNode:
         return f"TextNode({self.text}, {self.text_type}, {self.url})"
 
 
-def text_node_to_html_node(text_node: TextNode) -> LeafNode:
+def text_node_to_html_node(text_node: TextNode) -> HTMLNode:
     match text_node.text_type:
         case TextType.PLAIN:
             return LeafNode(None, text_node.text)
