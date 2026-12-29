@@ -1,9 +1,15 @@
-from htmlpage import generate_page, deploy, generate_pages_recursive
+import sys
+from htmlpage import deploy, generate_pages
 
 
 def main():
-    deploy("./static/", "./public/")
-    generate_pages_recursive("./content", "./template.html", "./public")
+    base_path: str
+    if len(sys.argv) < 2:
+        base_path = "./"
+    else:
+        base_path = sys.argv[1]
+    deploy()
+    generate_pages(base_path)
 
 
 if __name__ == "__main__":

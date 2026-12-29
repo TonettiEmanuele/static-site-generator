@@ -4,9 +4,14 @@ import shutil
 from htmlblock import markdown_to_html_node
 
 
-def deploy(source: str, destination: str):
+def deploy():
+    deploy_recursive("./static", "./docs")
+
+
+def deploy_recursive(source: str, destination):
     if not os.path.exists(source):
-        raise ValueError("Source is not a valid path")
+        str = f"{source} is not a valid path"
+        raise ValueError(str)
     if os.path.exists(destination):
         if os.path.isdir(destination):
             shutil.rmtree(destination)
@@ -24,7 +29,7 @@ def deploy(source: str, destination: str):
             shutil.copy(file_path, dest_path)
         else:
             os.mkdir(dest_path)
-            deploy(source=file_path, destination=dest_path)
+            deploy_recursive(source=file_path, destination=dest_path)
 
 
 def extract_title(markdown: str) -> str:
@@ -43,21 +48,11 @@ def extract_title(markdown: str) -> str:
             return title
 
 
-def generate_page(from_path: str, template_path: str, dest_path: str):
-    print(f"Generating page from {from_path} to {dest_path} using {template_path}")
-    if not os.path.exists(from_path) or not os.path.isfile(from_path):
-        raise ValueError("Source path must be a file.")
-    from_content = file_read(from_path)
-    template_content = file_read(template_path)
-    html_node = markdown_to_html_node(from_content)
-    html = html_node.to_html()
-    title = extract_title(from_content)
-    template_title = template_content.replace("{{ Title }}", title)
-    template_full = template_title.replace("{{ Content }}", html)
-    file_write(dest_path, template_full)
+def generate_pages(base_path: str):
+    generate_pages_recursive("./content/", "./template.html", "./docs", base_path)
 
 
-def generate_pages_recursive(content_dir_path, template_path, dest_dir_path):
+def generate_pages_recursive(content_dir_path, template_path, dest_dir_path, base_path):
     print(
         f"Generating page from {content_dir_path} to {dest_dir_path} using template {template_path}"
     )
@@ -74,15 +69,19 @@ def generate_pages_recursive(content_dir_path, template_path, dest_dir_path):
         if os.path.isdir(content_path):
             dest_path = os.path.join(dest_dir_path, file)
             os.mkdir(dest_path)
-            generate_pages_recursive(content_path, template_path, dest_path)
+            generate_pages_recursive(content_path, template_path, dest_path, base_path)
         elif file == "index.md":
             dest_path = os.path.join(dest_dir_path, "index.html")
             md_content = file_read(content_path)
             html_node = markdown_to_html_node(md_content)
             html = html_node.to_html()
             title = extract_title(md_content)
-            template_title = template_content.replace("{{ Title }}", title)
-            template_full = template_title.replace("{{ Content }}", html)
+            template_full = (
+                template_content.replace("{{ Title }}", title)
+                .replace("{{ Content }}", html)
+                .replace('href="/', f"href={base_path}")
+                .replace('src="/', f"src={base_path}")
+            )
             file_write(dest_path, template_full)
 
 

@@ -73,7 +73,6 @@ def markdown_to_html_node(markdown: str) -> HTMLNode:
 def get_heading_node(block: str) -> LeafNode:
     match = re.match(r"^\s*(#+)\s+(.*)\s*$", block)
     if match is None:
-        print(block)
         raise ValueError("Did not found heading")
     num_heading = match.group(1)
     heading_text = match.group(2)
@@ -94,7 +93,6 @@ def get_quote_node(block: str) -> HTMLNode:
     for match in matches:
         text = match.group(1)
         if text is not None:
-            print(text)
             body = body + text
     return LeafNode(tag="blockquote", value=body)
 
