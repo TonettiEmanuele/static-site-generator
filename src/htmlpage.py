@@ -79,8 +79,8 @@ def generate_pages_recursive(content_dir_path, template_path, dest_dir_path, bas
             template_full = (
                 template_content.replace("{{ Title }}", title)
                 .replace("{{ Content }}", html)
-                .replace('href="/', f"href={base_path}")
-                .replace('src="/', f"src={base_path}")
+                .replace('href="/', f'href="{base_path}')
+                .replace('src="/', f'src="{base_path}')
             )
             file_write(dest_path, template_full)
 
